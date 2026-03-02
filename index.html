@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Şehrini İnşa Et – Alan ve Çevre Öğreniyorum</title>
+  <meta name="description" content="Dikdörtgenler çizerek şehir kur, alan ve çevre kavramlarını öğren!" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header id="main-header">
+    <div class="header-inner">
+      <div class="header-logo">🏙️</div>
+      <div class="header-text">
+        <h1>Şehrini İnşa Et</h1>
+        <p>Alan ve Çevre Öğreniyorum</p>
+      </div>
+      <!-- Toolbar buttons -->
+      <div id="toolbar">
+        <button class="tool-btn" id="undo-btn" title="Son binayı geri al (Ctrl+Z)">↩ Geri Al</button>
+        <button class="tool-btn" id="delete-btn" title="Seçili binayı sil" disabled>🗑 Sil</button>
+        <button class="tool-btn" id="edit-btn" title="Seçili binayı yeniden boyutlandır" disabled>↔ Düzenle</button>
+        <button class="tool-btn accent" id="hint-btn" title="İpucu göster">💡 İpucu Al</button>
+        <button class="tool-btn danger" id="reset-btn" title="Oyunu sıfırla">🔄 Yeniden Başla</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== PROGRESS BAR ===== -->
+  <div id="progress-wrap">
+    <div class="progress-label">
+      <span>Görev İlerlemesi</span>
+      <span id="progress-text">0 / 7 görev tamamlandı</span>
+    </div>
+    <div id="progress-bar-bg">
+      <div id="progress-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main id="main-content">
+
+    <!-- LEFT PANEL -->
+    <aside id="left-panel">
+      <div class="panel-card" id="task-card">
+        <div class="panel-card-header">
+          <span class="icon">📋</span>
+          <h2>Görev</h2>
+          <span id="task-badge">1/7</span>
+        </div>
+        <div id="task-description">Yükleniyor...</div>
+        <div id="hint-box" class="hidden">
+          <span class="hint-icon">💡</span>
+          <span id="hint-text"></span>
+        </div>
+      </div>
+
+      <div class="panel-card" id="feedback-card">
+        <div class="panel-card-header">
+          <span class="icon">📡</span>
+          <h2>Durum</h2>
+          <span id="attempt-badge" class="hidden">❌ <span id="attempt-count">0</span> hatalı deneme</span>
+        </div>
+        <div id="feedback-message" class="feedback-idle">
+          Çizmek için ızgaraya tıkla ve sürükle.
+        </div>
+      </div>
+
+      <div class="panel-card" id="live-card">
+        <div class="panel-card-header">
+          <span class="icon">📐</span>
+          <h2>Anlık Ölçüm</h2>
+        </div>
+        <div class="live-stats">
+          <div class="stat-item">
+            <span class="stat-label">Genişlik</span>
+            <span class="stat-value" id="live-width">–</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Yükseklik</span>
+            <span class="stat-value" id="live-height">–</span>
+          </div>
+          <div class="stat-item highlight">
+            <span class="stat-label">Alan</span>
+            <span class="stat-value" id="live-area">–</span>
+          </div>
+          <div class="stat-item highlight">
+            <span class="stat-label">Çevre</span>
+            <span class="stat-value" id="live-perimeter">–</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL -->
+    <section id="center-panel">
+      <div id="canvas-wrapper">
+        <canvas id="grid-canvas"></canvas>
+        <div id="label-overlay"></div>
+      </div>
+      <div id="canvas-hint">
+        Bina çizmek için tıkla ve sürükle &nbsp;·&nbsp; Mevcut binaya tıklayarak seç &nbsp;·&nbsp; Seçili bina turuncu
+        çerçeveli görünür
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside id="right-panel">
+      <div class="panel-card" id="buildings-card">
+        <div class="panel-card-header">
+          <span class="icon">🏛️</span>
+          <h2>Binalar</h2>
+        </div>
+        <ul id="building-list">
+          <li class="empty-list-msg">Henüz bina yok.</li>
+        </ul>
+      </div>
+
+      <div class="panel-card" id="totals-card">
+        <div class="panel-card-header">
+          <span class="icon">📊</span>
+          <h2>Toplam</h2>
+        </div>
+        <div class="live-stats">
+          <div class="stat-item highlight">
+            <span class="stat-label">Toplam Alan</span>
+            <span class="stat-value" id="total-area">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Bina Sayısı</span>
+            <span class="stat-value" id="building-count">0</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ===== SUCCESS OVERLAY ===== -->
+  <div id="success-overlay" class="hidden">
+    <div id="success-box">
+      <div class="success-emoji">🎉</div>
+      <h2>Tebrikler!</h2>
+      <p id="success-msg"></p>
+      <button id="next-task-btn">Sonraki Görev →</button>
+    </div>
+  </div>
+
+  <!-- ===== ALL DONE OVERLAY ===== -->
+  <div id="alldone-overlay" class="hidden">
+    <div id="alldone-box">
+      <div class="success-emoji">🏆</div>
+      <h2>Harika İş!</h2>
+      <p>Tüm görevleri tamamladın. Şehrini inşa ettin!</p>
+      <p class="alldone-sub">Alan ve çevre arasındaki ilişkiyi artık çok iyi anlıyorsun.</p>
+      <button id="play-again-btn">🔄 Tekrar Oyna</button>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div id="confirm-overlay" class="hidden">
+    <div id="confirm-box">
+      <div style="font-size:2rem;margin-bottom:10px;">⚠️</div>
+      <h2 id="confirm-title">Emin misin?</h2>
+      <p id="confirm-msg"></p>
+      <div class="confirm-btns">
+        <button id="confirm-yes">Evet, Sıfırla</button>
+        <button id="confirm-no">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
